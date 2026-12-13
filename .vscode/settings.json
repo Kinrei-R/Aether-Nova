@@ -1,0 +1,24 @@
+{
+  "gcc-runner.cCompilerOptions": "-std=c11 -O2 -mwindows",
+  "gcc-runner.cLinkerOptions": "-lgdi32 -luser32 -lwinmm -lmsimg32",
+  "C_Cpp_Runner.cCompilerPath": "gcc",
+  "C_Cpp_Runner.cppCompilerPath": "g++",
+  "C_Cpp_Runner.debuggerPath": "gdb",
+  "C_Cpp_Runner.cStandard": "c11",
+  "C_Cpp_Runner.useMsvc": false,
+  "C_Cpp_Runner.warnings": [
+    "-Wall",
+    "-Wextra"
+  ],
+  "C_Cpp_Runner.enableWarnings": true,
+  "C_Cpp_Runner.compilerArgs": [
+    "-O2"
+  ],
+  "C_Cpp_Runner.linkerArgs": [
+    "-lgdi32",
+    "-luser32",
+    "-lwinmm",
+    "-lmsimg32",
+    "-mwindows"
+  ]
+}

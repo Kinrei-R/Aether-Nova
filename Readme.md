@@ -33,36 +33,33 @@ aether-nova/
 ├── README.md
 └── ROADMAP.md
 ```
-Build Instructions
-MinGW (GCC on Windows)
-gcc aether.c -o aether-nova.exe -std=c11 -O2 -mwindows -lgdi32 -luser32 -lwinmm -lmsimg32
+# KINREI // Aether Nova — Controls Guide
 
-(If using the src/ and include/ layout, add -Iinclude and point to src/main.c.)
+## Flight & Combat
 
-MSVC (Visual Studio Developer Command Prompt)
-cl aether.c /O2 /Fe:aether-nova.exe user32.lib gdi32.lib winmm.lib msimg32.lib
-Controls
-Action	Key / Input
-Move / Thrust	W A S D or Arrow Keys
-Aim / Fire	Mouse Aim + Left Click (hold)
-Dash / Boost	Space
-Aegis Deflector Shield	Q
-Swarm Missiles	R
-Singularity Mine	C
-Overdrive Nova (at 100%)	E
-Dock / Shop (near Station)	F / E
-Skill Tree	K / Tab
-Sector Map	M
-Pause / Back to Menu	Esc
-Roadmap
-Next Up
-Feel: Gamepad support, volume & settings menu, difficulty levels, save file system.
-Content: Unique boss phases, new enemy types, mission variety, intro & ending scenes.
-Renderer: Migrate from Win32 GDI to SDL3 (or raylib) with shaders for real bloom, meshes, resolution scaling, and cross-platform/Android readiness.
-Production: Authored music & art, modular codebase split, playtesting, and installer packaging.
-Credits
+| Action | Key / Input |
+| :--- | :--- |
+| Move / Thrust | `W` `A` `S` `D` or Arrow Keys |
+| Aim | Mouse Cursor |
+| Primary Fire | Left Click (Hold) |
+| Dash / Boost | `Space` |
+| Aegis Deflector Shield | `Q` |
+| Swarm Missiles | `R` |
+| Singularity Mine | `C` |
+| Overdrive Nova (at 100%) | `E` |
 
-Developed by Muntasir Rifat (Kinrei / Kinrei-R) — Kinrei Interactive.
+## Navigation, Upgrades & Menus
+
+| Action | Key / Input |
+| :--- | :--- |
+| Dock / Open Shop (near Orbital Station) | `F` / `E` |
+| Skill Tree | `K` / `Tab` |
+| Sector Map | `M` |
+| Pause / Close Overlay / Back to Menu | `Esc` |
+
+---
+
+*Developed by **Kinrei Interactive**.*
 
 ### Save It in One Step (VS Code PowerShell)
 If you want to create the file without manually pasting, copy the block above to your clipboard and run:

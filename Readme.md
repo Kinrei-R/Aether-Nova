@@ -60,9 +60,3 @@ aether-nova/
 ---
 
 *Developed by **Kinrei Interactive**.*
-
-### Save It in One Step (VS Code PowerShell)
-If you want to create the file without manually pasting, copy the block above to your clipboard and run:
-
-```powershell
-Get-Clipboard | Set-Content -Path "C:\Users\munta\Desktop\Aether Nova\README.md" -E

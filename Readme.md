@@ -32,6 +32,7 @@ aether-nova/
 │   └── input.h         # Input handling & action commands
 ├── README.md
 └── ROADMAP.md
+```
 Build Instructions
 MinGW (GCC on Windows)
 gcc aether.c -o aether-nova.exe -std=c11 -O2 -mwindows -lgdi32 -luser32 -lwinmm -lmsimg32

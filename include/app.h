@@ -106,7 +106,7 @@ static void draw_prompts(void) {
 int main(int argc, char** argv) {
     (void)argc; (void)argv;
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) ||
-        !SDL_CreateWindowAndRenderer("KINREI // AETHER ODYSSEY 3D", WIDTH, HEIGHT, SDL_WINDOW_RESIZABLE, &win, &gx_ren)) {
+        !SDL_CreateWindowAndRenderer("KINREI // AETHER NOVA 3D", WIDTH, HEIGHT, SDL_WINDOW_RESIZABLE, &win, &gx_ren)) {
         SDL_Log("SDL error: %s", SDL_GetError());
         return 1;
     }

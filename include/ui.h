@@ -37,7 +37,7 @@ static void end_cine(void) {
 }
 
 static void settings_path(char* out, size_t n) {
-    char* p = SDL_GetPrefPath("Kinrei", "AetherOdyssey");
+    char* p = SDL_GetPrefPath("Kinrei", "AetherNova");
     snprintf(out, n, "%ssettings.cfg", p ? p : "");
     SDL_free(p);
 }
@@ -201,7 +201,7 @@ static void draw_ui(void) {
     }
     if (g_state == STATE_MENU && g_screen == SC_MAIN) {
         txt(cx, 92, g_font_sm, RGB(148, 163, 184), "KINREI INTERACTIVE PRESENTS", true);
-        txt(cx, 120, g_font_lg, RGB(255, 255, 255), "AETHER ODYSSEY 3D", true);
+        txt(cx, 120, g_font_lg, RGB(255, 255, 255), "AETHER NOVA 3D", true);
         if (button(cx - 150, 230, 300, 46, "NEW GAME", true)) go(SC_SHIP);
         if (button(cx - 150, 288, 300, 46, "CONTINUE", g_has_run)) resume();
         if (button(cx - 150, 346, 300, 46, "SETTINGS", true)) open_settings(SC_MAIN);
@@ -222,7 +222,8 @@ static void draw_ui(void) {
             txt(x + 20, 148, g_font_md, SHIPS[i].color, SHIPS[i].name, false);
             txt(x + 20, 174, g_font_sm, RGB(148, 163, 184), SHIPS[i].role, false);
             double pc = g_cam_x, py = g_cam_y;
-            g_cam_x = x + 145; g_cam_y = 300;
+            g_cam_x = (double)WIDTH * 0.5; g_cam_y = (double)HEIGHT * 0.5;
+
             draw_3d_player_ship(g_mem_dc, x + 145, 300, -M_PI * 0.5, sin(SDL_GetTicks() / 450.0 + i) * 0.55, 0.25, 1.9,
                                 SHIPS[i].dim, SHIPS[i].dim, SHIPS[i].color, 0, 0);
             g_cam_x = pc; g_cam_y = py;

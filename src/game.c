@@ -196,7 +196,7 @@ static const ShipSpec SHIPS[3] = {
         "VANGUARD MK-IV", "INTERCEPTOR // BALANCED",
         "Twin rapid pulse cannons, agile 3D roll thrusters & balanced hull.",
         RGB(0, 245, 255), RGB(12, 74, 110),
-        125.0, 2350.0, 9.2, 0.095, 21.0, 940.0, 0.92, 1, false
+        125.0, 2350.0, 9.2, 0.095, 21.0, 940.0, 0.92, 1, true
     },
     {
         "SPECTRE-X RAIL", "RECON // PIERCING RAILGUN",
@@ -208,7 +208,7 @@ static const ShipSpec SHIPS[3] = {
         "BASTION-9 SIEGE", "DREADNOUGHT // TRIPLE SCATTER",
         "Heavy armored hull firing a wide 3-way plasma barrage.",
         RGB(245, 158, 11), RGB(69, 26, 3),
-        180.0, 2050.0, 7.4, 0.145, 19.0, 840.0, 1.15, 3, false
+        180.0, 2050.0, 7.4, 0.145, 19.0, 840.0, 1.15, 3, true
     }
 };
 
@@ -1890,7 +1890,7 @@ static void render_frame(HDC target_dc, double elapsed_total) {
 
         SelectObject(hdc, g_font_lg);
         SetTextColor(hdc, RGB(255, 255, 255));
-        TextOutA(hdc, WIDTH / 2 - 205, 112, "AETHER ODYSSEY 3D // C ENGINE", 29);
+        TextOutA(hdc, WIDTH / 2 - 205, 112, "AETHER NOVA 3D // C ENGINE", 29);
 
         SelectObject(hdc, g_font_md);
         SetTextColor(hdc, RGB(0, 245, 255));

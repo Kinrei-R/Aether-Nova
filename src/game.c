@@ -1,6 +1,4 @@
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <mmsystem.h>
+#include "gdi_compat.h"
 #include <math.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -19,8 +17,9 @@
 // ============================================================================
 // ENGINE & WORLD CONSTANTS
 // ============================================================================
-#define WIDTH 1080
+#define WIDTH g_w
 #define HEIGHT 780
+static int g_w = 1080;
 #define SECTOR_SIZE 5400.0
 #define HALF_SECTOR (SECTOR_SIZE * 0.5)
 #define FOV 760.0
@@ -234,7 +233,7 @@ static GameState g_state = STATE_MENU;
 #include "player.h"
 static int g_sector_idx = 0;
 static bool g_keys[256] = {0};
-static int g_mouse_x = WIDTH / 2;
+static int g_mouse_x = 540;
 static int g_mouse_y = HEIGHT / 2;
 static bool g_mouse_down = false;
 static bool g_cursor_hidden = false;
@@ -333,7 +332,7 @@ static void set_cursor_visible(bool visible) {
 }
 
 static void add_shake(double amt) {
-    g_shake += amt;
+    g_shake += amt * g_shake_scale;
     if (g_shake > 24.0) g_shake = 24.0;
 }
 
@@ -1535,8 +1534,7 @@ static void render_frame(HDC target_dc, double elapsed_total) {
                                    RGB(6, 78, 59), RGB(6, 95, 70), RGB(16, 185, 129), sx, sy);
             }
         } else if (lm->kind == 1) {
-            draw_3d_octahedron(hdc, lm->x, lm->y, 20.0, lm->radius * 0.75, 0.3, lm->ry * 0.4, lm->rz * 0.3,
-                               RGB(12, 74, 110), RGB(14, 116, 144), RGB(56, 189, 248), sx, sy);
+            draw_station(hdc, scr.x, scr.y, lm->ry, elapsed_total, g_docked_station == i);
             HPEN dpen = CreatePen(PS_DOT, 1, RGB(56, 189, 248));
             SelectObject(hdc, dpen);
             SelectObject(hdc, GetStockObject(NULL_BRUSH));
@@ -2070,7 +2068,6 @@ static void render_frame(HDC target_dc, double elapsed_total) {
     } else if (g_state == STATE_PAUSED) {
         SelectObject(hdc, g_font_lg);
         SetTextColor(hdc, RGB(0, 245, 255));
-        TextOutA(hdc, WIDTH / 2 - 170, HEIGHT / 2 - 20, "SYSTEM PAUSED [PRESS P]", 23);
     } else if (g_state == STATE_GAMEOVER) {
         SelectObject(hdc, g_font_lg);
         SetTextColor(hdc, RGB(255, 42, 95));
@@ -2131,242 +2128,4 @@ static void pick_mod_chip(int idx) {
     }
 }
 
-static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
-    switch (msg) {
-        case WM_MOUSEMOVE:
-            g_mouse_x = (short)LOWORD(lp);
-            g_mouse_y = (short)HIWORD(lp);
-            return 0;
-        case WM_LBUTTONDOWN:
-            if (g_state == STATE_MENU) {
-                for (int i = 0; i < 3; i++) {
-                    int cx = WIDTH / 2 + (i - 1) * 320;
-                    if (g_mouse_x >= cx - 145 && g_mouse_x <= cx + 145 && g_mouse_y >= 230 && g_mouse_y <= 470) {
-                        if (g_selected_ship == i) {
-                            g_state = STATE_PLAYING;
-                            set_cursor_visible(false);
-                            load_sector(0, true);
-                        } else {
-                            g_selected_ship = i;
-                        }
-                    }
-                }
-            } else if (g_state == STATE_SKILL_TREE) {
-                for (int i = 0; i < 6; i++) {
-                    int y = 225 + i * 56;
-                    if (g_mouse_y >= y - 10 && g_mouse_y <= y + 32 && g_mouse_x >= 160 && g_mouse_x <= WIDTH - 160) {
-                        upgrade_skill(i);
-                    }
-                }
-            } else if (g_state == STATE_MAP) {
-                int mx1 = WIDTH / 2 - 270, my1 = 115, mx2 = WIDTH / 2 + 270, my2 = 655;
-                if (g_mouse_x >= mx1 && g_mouse_x <= mx2 && g_mouse_y >= my1 && g_mouse_y <= my2) {
-                    g_waypoint_active = true;
-                    g_waypoint_x = ((double)(g_mouse_x - mx1) / 540.0) * SECTOR_SIZE;
-                    g_waypoint_y = ((double)(g_mouse_y - my1) / 540.0) * SECTOR_SIZE;
-                }
-            } else if (g_state == STATE_SHOP) {
-                for (int i = 0; i < 3; i++) {
-                    int y = 285 + i * 68;
-                    if (g_mouse_y >= y - 12 && g_mouse_y <= y + 36) buy_station_item(i);
-                }
-            } else if (g_state == STATE_MOD_PICK) {
-                for (int i = 0; i < 3; i++) {
-                    int y = 275 + i * 75;
-                    if (g_mouse_y >= y - 12 && g_mouse_y <= y + 40) pick_mod_chip(i);
-                }
-            } else {
-                g_mouse_down = true;
-            }
-            return 0;
-        case WM_LBUTTONUP:
-            g_mouse_down = false;
-            return 0;
-        case WM_RBUTTONDOWN:
-            if (g_state == STATE_PLAYING) g_pressed |= BTN_NOVA;
-            return 0;
-        case WM_MBUTTONDOWN:
-            if (g_state == STATE_PLAYING) g_pressed |= BTN_MINE;
-            return 0;
-        case WM_KEYDOWN: {
-            UINT k = (UINT)wp;
-            if (k < 256) g_keys[k] = true;
-
-            if (g_state == STATE_MENU) {
-                if (k == '1' || k == '2' || k == '3') g_selected_ship = (int)(k - '1');
-                else if (k == VK_SPACE || k == VK_RETURN) {
-                    g_state = STATE_PLAYING;
-                    set_cursor_visible(false);
-                    load_sector(0, true);
-                }
-            } else if (g_state == STATE_PLAYING) {
-                if (k == VK_SPACE) g_pressed |= BTN_DASH;
-                else if (k == 'Q') g_pressed |= BTN_SHIELD;
-                else if (k == 'R') g_pressed |= BTN_MISSILE;
-                else if (k == 'C') g_pressed |= BTN_MINE;
-                else if (k == 'E') g_pressed |= BTN_NOVA;
-                else if (k == VK_TAB) g_banner_timer = 0.0;
-                else if (k == 'F') {
-                    g_state = STATE_SKILL_TREE;
-                    g_mouse_down = false;
-                    set_cursor_visible(true);
-                } else if (k == 'M') {
-                    g_state = STATE_MAP;
-                    g_mouse_down = false;
-                    set_cursor_visible(true);
-                } else if (k == 'B' && g_docked_station >= 0) {
-                    g_state = STATE_SHOP;
-                    g_mouse_down = false;
-                    set_cursor_visible(true);
-                } else if (k == 'P') {
-                    g_state = STATE_PAUSED;
-                    set_cursor_visible(true);
-                }
-            } else if (g_state == STATE_SKILL_TREE) {
-                if (k >= '1' && k <= '6') upgrade_skill((int)(k - '1'));
-                else if (k == 'F' || k == VK_ESCAPE || k == VK_SPACE) {
-                    g_state = STATE_PLAYING;
-                    set_cursor_visible(false);
-                }
-            } else if (g_state == STATE_MAP) {
-                if (k == 'M' || k == VK_ESCAPE || k == VK_SPACE) {
-                    g_state = STATE_PLAYING;
-                    set_cursor_visible(false);
-                }
-            } else if (g_state == STATE_SHOP) {
-                if (k >= '1' && k <= '3') buy_station_item((int)(k - '1'));
-                else if (k == 'B' || k == VK_ESCAPE || k == VK_SPACE) {
-                    g_state = STATE_PLAYING;
-                    set_cursor_visible(false);
-                }
-            } else if (g_state == STATE_MOD_PICK) {
-                if (k >= '1' && k <= '3') pick_mod_chip((int)(k - '1'));
-            } else if (g_state == STATE_PAUSED && k == 'P') {
-                g_state = STATE_PLAYING;
-                set_cursor_visible(false);
-            } else if ((g_state == STATE_GAMEOVER || g_state == STATE_VICTORY) && k == 'R') {
-                g_state = STATE_PLAYING;
-                set_cursor_visible(false);
-                load_sector(0, true);
-            }
-            return 0;
-        }
-        case WM_KILLFOCUS:
-            memset(g_keys, 0, sizeof(g_keys));
-            g_mouse_down = false;
-            if (g_state == STATE_PLAYING) { g_state = STATE_PAUSED; set_cursor_visible(true); }
-            return 0;
-        case WM_KEYUP:
-            if (wp < 256) g_keys[wp] = false;
-            return 0;
-        case WM_DESTROY:
-            audio_shutdown();
-            set_cursor_visible(true);
-            if (g_font_lg) DeleteObject(g_font_lg);
-            if (g_font_md) DeleteObject(g_font_md);
-            if (g_font_sm) DeleteObject(g_font_sm);
-            if (g_mem_bmp) DeleteObject(g_mem_bmp);
-            if (g_mem_dc) DeleteDC(g_mem_dc);
-            PostQuitMessage(0);
-            return 0;
-    }
-    return DefWindowProcA(hwnd, msg, wp, lp);
-}
-
-int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmd, int show) {
-    (void)hPrev; (void)cmd;
-    srand((unsigned int)GetTickCount());
-    init_audio();
-
-    WNDCLASSA wc = {0};
-    wc.lpfnWndProc = WndProc;
-    wc.hInstance = hInst;
-    wc.lpszClassName = "AetherOdysseyKinrei";
-    wc.hCursor = LoadCursor(NULL, IDC_ARROW);
-    RegisterClassA(&wc);
-
-    RECT wr = {0, 0, WIDTH, HEIGHT};
-    AdjustWindowRect(&wr, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX, FALSE);
-
-    HWND hwnd = CreateWindowA(
-        "AetherOdysseyKinrei", "KINREI // AETHER ODYSSEY 3D",
-        WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
-        CW_USEDEFAULT, CW_USEDEFAULT, wr.right - wr.left, wr.bottom - wr.top,
-        NULL, NULL, hInst, NULL
-    );
-
-    HDC wnd_dc = GetDC(hwnd);
-    g_mem_dc = CreateCompatibleDC(wnd_dc);
-    g_mem_bmp = CreateCompatibleBitmap(wnd_dc, WIDTH, HEIGHT);
-    SelectObject(g_mem_dc, g_mem_bmp);
-
-    g_font_lg = CreateFontA(26, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, ANSI_CHARSET, 0, 0, CLEARTYPE_QUALITY, FIXED_PITCH, "Consolas");
-    g_font_md = CreateFontA(16, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, ANSI_CHARSET, 0, 0, CLEARTYPE_QUALITY, FIXED_PITCH, "Consolas");
-    g_font_sm = CreateFontA(13, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, ANSI_CHARSET, 0, 0, CLEARTYPE_QUALITY, FIXED_PITCH, "Consolas");
-
-    COLORREF star_cols[4] = {RGB(30, 41, 59), RGB(51, 65, 85), RGB(71, 85, 105), RGB(2, 132, 199)};
-    for (int i = 0; i < MAX_STARS; i++) {
-        g_stars[i] = (Star){
-            rand_range(0.0, (double)WIDTH), rand_range(0.0, (double)HEIGHT),
-            rand_range(120.0, 950.0), rand_range(0.8, 1.8), star_cols[i % 4]
-        };
-    }
-
-    load_sector(0, true);
-    ShowWindow(hwnd, show);
-
-    LARGE_INTEGER freq, t_prev, t_now;
-    QueryPerformanceFrequency(&freq);
-    QueryPerformanceCounter(&t_prev);
-
-    double accum = 0.0, elapsed = 0.0, fps_timer = 0.0;
-    int frames = 0;
-
-    MSG msg;
-    bool running = true;
-    while (running) {
-        while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
-            if (msg.message == WM_QUIT) running = false;
-            TranslateMessage(&msg);
-            DispatchMessageA(&msg);
-        }
-
-        QueryPerformanceCounter(&t_now);
-        double dt = (double)(t_now.QuadPart - t_prev.QuadPart) / (double)freq.QuadPart;
-        t_prev = t_now;
-        if (dt > 0.05) dt = 0.05;
-
-        elapsed += dt;
-        fps_timer += dt;
-        frames++;
-        if (fps_timer >= 0.5) {
-            g_fps = (int)((double)frames / fps_timer);
-            frames = 0;
-            fps_timer = 0.0;
-        }
-
-        if (g_state == STATE_WARPING) {
-            g_warp_timer -= dt;
-            if (g_warp_timer <= 0.0) {
-                g_state = STATE_PLAYING;
-                load_sector(g_sector_idx + 1, false);
-            }
-        } else if (g_state == STATE_PLAYING) {
-            accum += dt;
-            while (accum >= FIXED_DT && g_state == STATE_PLAYING) {
-                g_in = local_input_gather();
-                g_tick++;
-                step_physics(FIXED_DT, g_tick * FIXED_DT);
-                accum -= FIXED_DT;
-            }
-        }
-
-        events_drain();
-        set_cursor_visible(g_state != STATE_PLAYING && g_state != STATE_WARPING);
-        render_frame(wnd_dc, elapsed);
-        Sleep(1);
-    }
-
-    ReleaseDC(hwnd, wnd_dc);
-    return 0;
-}
+#include "app.h"

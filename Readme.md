@@ -1,62 +1,76 @@
-# KINREI // Aether Nova
+# START HERE
+**`src/game.c` is already included in this version, so skip step 2.**
 
-A 3D space action RPG built in pure C with custom 3D projection, procedural audio, and Win32 GDI rendering—developed under **Kinrei Interactive**.
+**Where is the main file?** `src/game.c`. It does not exist yet: step 2 creates it from your own `aether_p1.c` (the file you compiled in Phase 1). The program starts in `main()` inside `include/app.h`, which `game.c` includes at its very end.
 
----
-
-## Features
-
-### Engine & Audio (Done)
-- **Custom 3D Projection & Fixed-Timestep Loop:** Pure C engine with 3D matrix rotation, perspective projection, and a dedicated 60 Hz simulation tick.
-- **Adaptive Audio Mixer (`audio.h`):** Sector-specific adaptive music layers with overlapping procedural sound effects via WinMM.
-- **Visuals & Scenery (`scenery.h`):** Sector backdrops, alpha-blended glow effects, vignette, and radio story lines.
-- **Stability Fixes:** Proper GDI object cleanup, Alt-Tab focus handling (no stuck keys), and paused physics behind menus.
-
-### Core Gameplay
-- **4 Campaign Sectors:** Exoskeleton Perimeter, Kessler Asteroid Belt, Ion Storm Nebula (with EMP lightning), and The Sovereign Citadel (boss sector).
-- **3 Playable Ships:** Vanguard MK-IV (Balanced Interceptor), Spectre-X Rail (Piercing Railgun), and Bastion-9 Siege (Triple Scatter Dreadnought).
-- **Progression & Combat:** Relic beacon decryption, orbital station docking & shop, scrap economy, 6-node skill tree, 3 weapon mods (Ricochet, Cryo-Lattice, Vampiric Siphon), swarm missiles, singularity mines, and Aegis deflectors.
+1. Unzip SDL3 (MinGW package) to `C:\SDL3`, so `C:\SDL3\x86_64-w64-mingw32` exists. Otherwise edit the path at the top of `build.bat`.
+2. Copy `aether_p1.c` into this folder, then run: `python tools/migrate.py aether_p1.c`
+3. Double-click `build.bat`.
+4. The game starts. Next time, just double-click `build.bat` again, or `aether.exe` if nothing changed.
 
 ---
 
-## Project Structure
+# Aether Odyssey 3D
 
-```text
-aether-nova/
-├── src/
-│   └── main.c          # Core game loop & Win32 entry (or aether_p1.c / aether.c)
-├── include/
-│   ├── audio.h         # Procedural audio mixer & adaptive sector music
-│   ├── scenery.h       # Sector backdrops, glow & vignette rendering
-│   ├── player.h        # Player state struct (g_players[])
-│   └── input.h         # Input handling & action commands
-├── README.md
-└── ROADMAP.md
+A fast top-down space shooter written in C with SDL3, with procedural music, four sectors and a final boss.
+Runs on Windows now; Android is prepared, but touch controls come in Phase 5.
+
+## Quick start (Windows)
+You need MinGW GCC, the SDL3 MinGW development package, and Python 3 (only once, for step 2).
+
+1. **Get SDL3:** download `SDL3-devel-<version>-mingw.zip` from the SDL GitHub releases and unzip it. Note the `x86_64-w64-mingw32` folder inside; below it is called `S`.
+2. **Generate the game source (one time only).** The game logic lives in `src/game.c`, which is produced from your previous Windows version:
+
+       python tools/migrate.py path/to/aether_p1.c
+
+   If `src/game.c` already exists in your repository, skip this step.
+3. **Build:**
+
+       gcc src/game.c src/gdi_sdl3.c -Iinclude -IS/include -LS/lib -o aether.exe -O2 -mwindows -lSDL3
+
+4. **Run:** copy `S/bin/SDL3.dll` next to `aether.exe`, then start `aether.exe`.
+
+If the build prints errors, copy them and ask for help. If the window opens but there is no sound, check your default audio device.
+
+## How to play
+Pick a ship, fly around a sector, decrypt **3 green beacons**, then fly into the **warp gate** at the sector centre. Clear all four sectors and destroy the Citadel Overlord to win.
+
+| Action | Input |
+|---|---|
+| Thrust | W A S D / arrow keys |
+| Aim and fire | Mouse (hold left button to fire) |
+| Dash | Space |
+| Shield | Q |
+| Homing missiles | R |
+| Gravity mine | C or middle click |
+| Nova (needs a full overdrive bar) | E or right click |
+| Skill tree | F (1-6 to upgrade) |
+| Star map and waypoint | M, then click |
+| Shop | B while near a blue station (1-3 to buy) |
+| Pause | P |
+| Hide intro banner | Tab |
+| Pause menu | Esc (Resume, Restart, Settings, Main menu) |
+| Restart after death or victory | R |
+
+Menus: mouse, or Up/Down + Enter, Left/Right to adjust sliders. New Game opens ship select. Defeat enemies for XP and scrap, take mods from beacons, and spend scrap at stations.
+
+## Project layout
 ```
-# KINREI // Aether Nova — Controls Guide
+aether/
+  src/        game.c (game + simulation + rendering), gdi_sdl3.c (drawing layer)
+  include/    app.h (entry point, events), player.h, input.h, audio.h, scenery.h, gdi_compat.h
+  tools/      one-time migration scripts (delete after migrating)
+  CMakeLists.txt
+  README.md  ARCHITECTURE.md  BUILD.md  ROADMAP.md
+```
+Read `ARCHITECTURE.md` to see how the pieces fit together.
 
-## Flight & Combat
+## Roadmap
+See `ROADMAP.md`. Next up is Phase 2 (state machine, saves, lifecycle).
 
-| Action | Key / Input |
-| :--- | :--- |
-| Move / Thrust | `W` `A` `S` `D` or Arrow Keys |
-| Aim | Mouse Cursor |
-| Primary Fire | Left Click (Hold) |
-| Dash / Boost | `Space` |
-| Aegis Deflector Shield | `Q` |
-| Swarm Missiles | `R` |
-| Singularity Mine | `C` |
-| Overdrive Nova (at 100%) | `E` |
+## Publishing to GitHub
+After migrating and confirming it runs, delete `tools/`, make sure `src/game.c` exists, then:
 
-## Navigation, Upgrades & Menus
+    git init && git add . && git commit -m "Aether Odyssey SDL3"
 
-| Action | Key / Input |
-| :--- | :--- |
-| Dock / Open Shop (near Orbital Station) | `F` / `E` |
-| Skill Tree | `K` / `Tab` |
-| Sector Map | `M` |
-| Pause / Close Overlay / Back to Menu | `Esc` |
-
----
-
-*Developed by **Kinrei Interactive**.*
+The included `.gitignore` keeps `.exe` and `.dll` files out of the repository.

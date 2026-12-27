@@ -6,6 +6,7 @@ def sub(old, new):
     if src.count(old) != 1: sys.exit('Anchor not found once, nothing written: ' + old)
     src = src.replace(old, new)
 
+sub('#include <string.h>\n', '#include <string.h>\n#include <stdint.h>\n')
 sub('static int g_selected_ship = 0;\n', '#include "player.h"\n')
 names = r'(g_px,|g_hp,|g_fire_cd,|g_shield_cd,|g_overcharge_timer =|g_wingmen =|g_mods\[3\] =|g_skills\[6\];|g_docked_station =)'
 src, n = re.subn(r'(?m)^static (?:int|double) ' + names + r'.*\n', '', src)

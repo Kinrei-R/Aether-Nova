@@ -17,6 +17,7 @@ typedef struct {              /* plain data, no pointers */
 static Player g_players[MAX_PLAYERS] = {{.id = 0, .active = 1, .docked = -1}};
 static Player* g_p = &g_players[0];
 static PlayerInput g_in;
+static float g_shake_scale = 1.0f;
 static uint32_t g_pressed, g_tick, g_next_id;
 
 #define g_selected_ship (g_p->ship)

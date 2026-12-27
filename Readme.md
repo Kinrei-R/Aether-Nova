@@ -67,10 +67,3 @@ Read `ARCHITECTURE.md` to see how the pieces fit together.
 
 ## Roadmap
 See `ROADMAP.md`. Next up is Phase 2 (state machine, saves, lifecycle).
-
-## Publishing to GitHub
-After migrating and confirming it runs, delete `tools/`, make sure `src/game.c` exists, then:
-
-    git init && git add . && git commit -m "Aether Odyssey SDL3"
-
-The included `.gitignore` keeps `.exe` and `.dll` files out of the repository.

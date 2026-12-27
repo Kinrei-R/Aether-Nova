@@ -1,4 +1,4 @@
-*.exe
+aether.exe
 *.dll
 *.o
 build/

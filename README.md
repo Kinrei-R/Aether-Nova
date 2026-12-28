@@ -2,11 +2,7 @@
 
 A lightweight, cross-platform space shooter written in **C11** and **SDL3**, running natively on both **PC (Windows)** and **Android**. Built with a custom Win32 GDI-to-SDL3 compatibility layer (`gdi_sdl3.c`) so the exact same core game engine compiles for desktop and mobile.
 
-## Screenshots
 
-| PC | Android |
-| :---: | :---: |
-| ![PC Gameplay](docs/screenshots/pc-gameplay.png) | ![Android Gameplay](docs/screenshots/android-gameplay.png) |
 
 ## Features
 - **Cross-Platform Core:** Shared C11 engine (`src/game.c`, `include/`) for Windows and Android.

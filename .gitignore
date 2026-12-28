@@ -1,4 +1,4 @@
-# Build outputs & binaries
+# Build outputs & binaries.
 build/
 bin/
 obj/
@@ -9,7 +9,7 @@ libs/
 *.o
 *.so
 
-# Android Studio & Gradle
+# Android Studio & Gradle.
 .gradle/
 .cxx/
 local.properties
@@ -18,6 +18,6 @@ local.properties
 captures/
 android/app/build/
 
-# OS files
+# OS files.
 .DS_Store
 Thumbs.db

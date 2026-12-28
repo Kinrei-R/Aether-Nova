@@ -1,81 +1,45 @@
-# START HERE
-**`src/game.c` is already included in this version, so skip step 2.**
+# Aether Nova
 
-**Where is the main file?** `src/game.c`. It does not exist yet: step 2 creates it from your own `aether_p1.c` (the file you compiled in Phase 1). The program starts in `main()` inside `include/app.h`, which `game.c` includes at its very end.
+A lightweight, cross-platform space shooter written in **C11** and **SDL3**, running natively on both **PC (Windows)** and **Android**. Built with a custom Win32 GDI-to-SDL3 compatibility layer (`gdi_sdl3.c`) so the exact same core game engine compiles for desktop and mobile.
 
-1. Unzip SDL3 (MinGW package) to `C:\SDL3`, so `C:\SDL3\x86_64-w64-mingw32` exists. Otherwise edit the path at the top of `build.bat`.
-2. Copy `aether_p1.c` into this folder, then run: `python tools/migrate.py aether_p1.c`
-3. Double-click `build.bat`.
-4. The game starts. Next time, just double-click `build.bat` again, or `aether.exe` if nothing changed.
+## Screenshots
 
----
+| PC | Android |
+| :---: | :---: |
+| ![PC Gameplay](docs/screenshots/pc-gameplay.png) | ![Android Gameplay](docs/screenshots/android-gameplay.png) |
 
-# Aether Odyssey 3D
+## Features
+- **Cross-Platform Core:** Shared C11 engine (`src/game.c`, `include/`) for Windows and Android.
+- **Custom GDI-to-SDL3 Layer:** Lightweight vector/primitive rendering via `src/gdi_sdl3.c` and `include/gdi_compat.h`.
+- **Mobile Ready:** True fullscreen landscape mode (`SDL_WINDOW_FULLSCREEN` + `SDL_HINT_ORIENTATIONS`) with on-screen touch controls for abilities (Dash, Shield, Missiles, Mine, Nova).
+- **Zero Heavy Dependencies:** Only requires C11 and SDL3.
 
-A fast top-down space shooter written in C with SDL3, with procedural music, four sectors and a final boss.
-Runs on Windows now; Android is prepared, but touch controls come in Phase 5.
+## Downloads
+Grab the latest prebuilt **PC** and **Android (`.apk`)** builds from the [Releases](../../releases) page.
 
-## Quick start (Windows)
-You need MinGW GCC, the SDL3 MinGW development package, and Python 3 (only once, for step 2).
+> **Android Install Note:** Download `aether-nova-android.apk`, allow *Install unknown apps* if prompted, and install.
 
-1. **Get SDL3:** download `SDL3-devel-<version>-mingw.zip` from the SDL GitHub releases and unzip it. Note the `x86_64-w64-mingw32` folder inside; below it is called `S`.
-2. **Generate the game source (one time only).** The game logic lives in `src/game.c`, which is produced from your previous Windows version:
+## Building from Source
 
-       python tools/migrate.py path/to/aether_p1.c
+### Android (Android Studio + NDK)
+1. Open `android/` in **Android Studio**.
+2. Make sure NDK (`28.x`) is installed via **SDK Manager → SDK Tools**.
+3. Ensure `android/app/jni/src/Android.mk` points to `../../../../src/game.c` and `../../../../src/gdi_sdl3.c`.
+4. Ensure `android/app/jni/Application.mk` includes:
+   ```makefile
+   APP_SHORT_COMMANDS := true
+   APP_ABI := armeabi-v7a arm64-v8a
+   ```
+   *(`APP_SHORT_COMMANDS := true` prevents the Windows 32,767-char linker command-line limit when linking `libSDL3.so` in Gradle.)*
+5. Build via **Build → Generate Bundle(s) / APK(s) → Generate APK(s)** or run directly on a connected device.
 
-   If `src/game.c` already exists in your repository, skip this step.
-3. **Build:**
+### PC (Windows)
+Compile `src/game.c` and `src/gdi_sdl3.c` against **SDL3** with include path `include/` using your C11 compiler (MinGW/GCC or MSVC).
 
-       gcc src/game.c src/gdi_sdl3.c -Iinclude -IS/include -LS/lib -o aether.exe -O2 -mwindows -lSDL3
+## Tech Stack
+- **Language:** C11
+- **Graphics / Platform:** SDL3, OpenGL ES 2.0 (Android)
+- **Mobile Toolchain:** Android NDK (`ndk-build`), Gradle
 
-4. **Run:** copy `S/bin/SDL3.dll` next to `aether.exe`, then start `aether.exe`.
-
-If the build prints errors, copy them and ask for help. If the window opens but there is no sound, check your default audio device.
-
-## How to play
-Pick a ship, fly around a sector, decrypt **3 green beacons**, then fly into the **warp gate** at the sector centre. Clear all four sectors and destroy the Citadel Overlord to win.
-
-| Action | Input |
-|---|---|
-| Thrust | W A S D / arrow keys |
-| Aim and fire | Mouse (hold left button to fire) |
-| Dash | Space |
-| Shield | Q |
-| Homing missiles | R |
-| Gravity mine | C or middle click |
-| Nova (needs a full overdrive bar) | E or right click |
-| Skill tree | F (1-6 to upgrade) |
-| Star map and waypoint | M, then click |
-| Shop | B while near a blue station (1-3 to buy) |
-| Pause | P |
-| Hide intro banner | Tab |
-| Pause menu | Esc (Resume, Restart, Settings, Main menu) |
-| Restart after death or victory | R |
-
-Menus: mouse, or Up/Down + Enter, Left/Right to adjust sliders. New Game opens ship select. Defeat enemies for XP and scrap, take mods from beacons, and spend scrap at stations.
-
-## Android
-See `ANDROID.md`. The project is in `android/`.
-
-## Project layout
-```
-aether/
-  src/        game.c (game + simulation + rendering), gdi_sdl3.c (drawing layer)
-  include/    app.h (entry point, events), player.h, input.h, audio.h, scenery.h, gdi_compat.h
-  assets/     icon files
-  android/    Android Studio project
-  tools/      one-time migration scripts (delete after migrating)
-  CMakeLists.txt
-  README.md  ARCHITECTURE.md  BUILD.md  ROADMAP.md
-```
-Read `ARCHITECTURE.md` to see how the pieces fit together.
-
-## Roadmap
-See `ROADMAP.md`. Next up is Phase 2 (state machine, saves, lifecycle).
-
-## Publishing to GitHub
-After migrating and confirming it runs, delete `tools/`, make sure `src/game.c` exists, then:
-
-    git init && git add . && git commit -m "Aether Odyssey SDL3"
-
-The included `.gitignore` keeps `.exe` and `.dll` files out of the repository.
+## Author
+Built by **Muntasir Rifat** ([Kinrei-R](https://github.com/Kinrei-R)).

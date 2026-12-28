@@ -1,5 +1,5 @@
 /* Sector backdrops, vignette, story lines. */
-#define draw_glow(h, x, y, r, c, a) gx_glow(x, y, r, c, a)
+#define draw_glow(h, x, y, r, c, a) do { if (!gx_lowfx) gx_glow(x, y, r, c, a); } while (0)
 
 static void disc(HDC hdc, int x, int y, int r, COLORREF fill, COLORREF edge) {
     SelectObject(hdc, GetStockObject(DC_BRUSH));
@@ -40,6 +40,7 @@ static void draw_scenery(HDC hdc, int s, double cx, double cy, double t) {
 }
 
 static void draw_vignette(HDC hdc) {
+    if (gx_lowfx) return;
     for (int k = 0; k < 4; k++)
         draw_glow(hdc, (k & 1) ? WIDTH : 0, (k & 2) ? HEIGHT : 0, 430, RGB(0, 0, 0), 200);
 }
@@ -69,6 +70,11 @@ static void draw_station(HDC hdc, int x, int y, double spin, double t, bool dock
     }
 }
 
+static const char* BEACON_LINES[4][3] = {
+    {"BEACON: 'THE GATES WERE BUILT TO CONNECT US.'", "BEACON: 'THE SOVEREIGN WAS OUR LAST CREATION.'", "BEACON: 'GATE KEY ACCEPTED. GO, PILOT.'"},
+    {"LOG: 'WE HID THE SECOND KEY IN THE WRECKS.'", "LOG: 'THE SOVEREIGN FEARS WHAT IT CANNOT COUNT.'", "LOG: 'IF YOU READ THIS, WE FAILED. FINISH IT.'"},
+    {"STATIC: '...THE CITADEL CORE IS ITS HEART...'", "STATIC: '...DESTROY THE CORE, FREE THE GATES...'", "STATIC: '...KINREI... KEEP... GOING...'"},
+    {"...", "...", "..."}};
 static const char* STORY[4] = {
     "CONTROL: The gate is dark, pilot. Wake the beacons.",
     "CONTROL: Salvagers never left this belt. Watch the rocks.",

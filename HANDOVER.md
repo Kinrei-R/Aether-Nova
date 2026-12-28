@@ -48,3 +48,26 @@ If it still fails, install a current 64-bit GCC (https://winlibs.com, put its `b
 - Story and cinematic: intro (after LAUNCH) and ending (4 s after victory) in `ui.h` (`INTRO`, `OUTRO`, `cine_draw`). Enter, Space, Esc or a click skips them.
 - Android: see ANDROID.md. Not playable yet (needs touch controls, Phase 5).
 - Syntax-checked only; untested: fullscreen fill on different screens, cinematic timing.
+
+## Update: Android, story, saves, icon, low-end mode
+- Touch controls (`touch.h`) feed the same PlayerInput as keyboard. Android Back = Esc (pause).
+- `android/` is SDL's official project template adapted for this game (see ANDROID.md). Not built or run by the assistant.
+- Full story: intro, a chapter cinematic before sectors 2, 3 and 4, a radio line per beacon, an ending. Texts: `ui.h` (INTRO, CH1-3, OUTRO) and `scenery.h` (BEACON_LINES).
+- Saves (`ui.h`): `save.dat` is a versioned progression checkpoint (sector, level, skills, mods, scrap, score), written at each sector start, by SAVE GAME, and on SAVE & MAIN MENU. CONTINUE loads it and restarts that sector. Deleted on victory. Settings are in `settings.cfg` (now also stores low-end mode).
+- Icon: `assets/` (png, ico), window icon is generated in code, Android icons are in `android/app/src/main/res`. `build.bat` embeds the .ico if `windres` exists.
+- Low-end mode (`gx_lowfx`): no glows or vignette, fewer particles, simpler circles. Default on for Android.
+- Untested: Android build, touch feel, save/continue, cinematics, icon embedding.
+
+## Fixes that must be kept (do not overwrite)
+- `ui.h`, ship select preview: `g_cam_x = (double)WIDTH * 0.5; g_cam_y = (double)HEIGHT * 0.5;` (user-found fix: the old line made the three ships overlap).
+- `ui.h`, cinematic flight scene: same camera fix (the ship had been stuck at screen centre).
+- Android debug builds are compiled with -O2 so they run smoothly.
+- Confirmed working by the user: save, Continue.
+
+## Fix: Continue after restarting the game
+- `load_game()` in `ui.h` stopped reading after the first skill value (loop condition bug), so the save file was never accepted. Continue only worked within one session. Fixed; keep `bool ok` version.
+
+## Android: orientation and fullscreen (confirmed running on POCO F7 by the user)
+- `app.h`: on Android set `SDL_HINT_ORIENTATIONS` to "LandscapeLeft LandscapeRight" and create the window with `SDL_WINDOW_FULLSCREEN` (resizable windows unlocked rotation; fullscreen hides the status bar).
+- `ui.h` `apply_display()`: fullscreen/size calls are skipped on Android.
+- `Android.mk` sources are `../../../../src/game.c` and `gdi_sdl3.c`, with `../../../../include`; `Application.mk` has `APP_SHORT_COMMANDS := true`, `APP_OPTIM := release`, ABIs armeabi-v7a and arm64-v8a.

@@ -21,6 +21,7 @@ SDL events (app.h)
 | include/app.h | `main()`, event handling, Esc/menu/resume logic, on-screen key prompts, main loop |
 | include/player.h | `Player` struct, `PlayerInput`, button flags, sound event queue |
 | include/input.h | Turns raw keys and mouse into `PlayerInput`; applies ability buttons; state `Snapshot` |
+| include/touch.h | Touch joystick and buttons, fed into PlayerInput |
 | include/ui.h | Menus: main, ship select, settings, how-to, pause; settings file |
 | include/audio.h | Procedural music per sector and a sound-effect mixer on an SDL audio stream |
 | include/scenery.h | Sector backdrops, vignette, radio story lines |

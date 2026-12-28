@@ -54,11 +54,16 @@ Pick a ship, fly around a sector, decrypt **3 green beacons**, then fly into the
 
 Menus: mouse, or Up/Down + Enter, Left/Right to adjust sliders. New Game opens ship select. Defeat enemies for XP and scrap, take mods from beacons, and spend scrap at stations.
 
+## Android
+See `ANDROID.md`. The project is in `android/`.
+
 ## Project layout
 ```
 aether/
   src/        game.c (game + simulation + rendering), gdi_sdl3.c (drawing layer)
   include/    app.h (entry point, events), player.h, input.h, audio.h, scenery.h, gdi_compat.h
+  assets/     icon files
+  android/    Android Studio project
   tools/      one-time migration scripts (delete after migrating)
   CMakeLists.txt
   README.md  ARCHITECTURE.md  BUILD.md  ROADMAP.md
@@ -67,3 +72,10 @@ Read `ARCHITECTURE.md` to see how the pieces fit together.
 
 ## Roadmap
 See `ROADMAP.md`. Next up is Phase 2 (state machine, saves, lifecycle).
+
+## Publishing to GitHub
+After migrating and confirming it runs, delete `tools/`, make sure `src/game.c` exists, then:
+
+    git init && git add . && git commit -m "Aether Odyssey SDL3"
+
+The included `.gitignore` keeps `.exe` and `.dll` files out of the repository.

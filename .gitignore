@@ -1,6 +1,23 @@
-aether.exe
-
-*.dll
-*.o
+# Build outputs & binaries
 build/
-__pycache__/
+bin/
+obj/
+libs/
+*.exe
+*.apk
+*.aab
+*.o
+*.so
+
+# Android Studio & Gradle
+.gradle/
+.cxx/
+local.properties
+*.iml
+.idea/
+captures/
+android/app/build/
+
+# OS files
+.DS_Store
+Thumbs.db

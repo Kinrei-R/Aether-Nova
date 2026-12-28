@@ -38,5 +38,6 @@ void LineTo(HDC, int, int);
 void SetPixelV(HDC, int, int, COLORREF);
 void TextOutA(HDC, int, int, const char*, int);
 void ShowCursor(int show);
+extern int gx_lowfx;
 int gx_text_w(HFONT f, const char* s);
 void gx_glow(int x, int y, int r, COLORREF c, int alpha);

@@ -1,3 +1,4 @@
+#include "touch.h"
 /* Local device -> PlayerInput; commands -> simulation; state snapshot. */
 static PlayerInput local_input_gather(void) {
     PlayerInput in = {0};
@@ -9,6 +10,7 @@ static PlayerInput local_input_gather(void) {
     if (m > 0.0) { in.move_x /= m; in.move_y /= m; }
     in.aim_angle = atan2(g_mouse_y - HEIGHT * 0.5, g_mouse_x - WIDTH * 0.5);
     in.buttons = g_pressed | (g_mouse_down ? BTN_FIRE : 0);
+    touch_apply(&in);
     g_pressed = 0;
     return in;
 }

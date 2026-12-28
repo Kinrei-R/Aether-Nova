@@ -3,6 +3,7 @@
 enum { T_PEN, T_BRUSH, T_FONT };
 struct GObj { int type, width, dot, stock, hollow; COLORREF c; float scale; };
 SDL_Renderer* gx_ren;
+int gx_lowfx;
 static GObj s_null = {T_BRUSH, 0, 0, 1, 1, 0, 0}, s_black = {T_PEN, 1, 0, 1, 0, 0, 0};
 static GObj s_dcb = {T_BRUSH, 0, 0, 1, 0, 0, 0}, s_dcp = {T_PEN, 1, 0, 1, 0, 0, 0};
 static GObj *pen = &s_black, *brush = &s_null, *font;
@@ -77,12 +78,13 @@ void Polygon(HDC h, const POINT* p, int n) {
 }
 void Ellipse(HDC h, int l, int t, int r, int b) {
     (void)h;
+    int N = gx_lowfx ? 16 : 40;
     SDL_FPoint f[40];
-    for (int i = 0; i < 40; i++) {
-        float a = i * 6.2831853f / 40;
+    for (int i = 0; i < N; i++) {
+        float a = i * 6.2831853f / N;
         f[i] = (SDL_FPoint){(l + r) * 0.5f + SDL_cosf(a) * (r - l) * 0.5f, (t + b) * 0.5f + SDL_sinf(a) * (b - t) * 0.5f};
     }
-    shape(f, 40);
+    shape(f, N);
 }
 void Rectangle(HDC h, int l, int t, int r, int b) {
     POINT p[4] = {{l, t}, {r - 1, t}, {r - 1, b - 1}, {l, b - 1}};
